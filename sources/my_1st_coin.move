@@ -46,3 +46,29 @@ module my_coin::my_coin{
     }
 }
 
+module my_coin::my_coin_tests{
+    use my_coin::my_coin::{MY_COIN, init_for_test};
+    use sui::coin::{Self, TreasuryCap};
+    use sui::test_scenario as ts;
+
+    #[test]
+    fun mint_transfer_update(){
+        let addr1 = @0xA;
+        let addr2 = @0xB;
+
+        let scenario = ts::begin(add1);
+        {
+            init_for_test(ts::ctx(&mut scenario));
+        };
+
+        ts::next_tx(&mut scenario,  addr1);
+        {
+            let tc = ts::take_from_sender<TreasuryCap<MY_COIN>>(&scenario);
+        
+            coin::mint_and_transfer<MY_COIN>(&mut tc, 10000000000, addr2, ts::ctx(&mut scenario));
+            ts::return_to_sender(&scenario, tc);
+        };
+
+        ts::end(scenario);
+    }
+}
